@@ -1,3 +1,7 @@
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent  # files next to this script, wherever you run it from
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
     col, to_timestamp, hour, sum, avg,
@@ -13,7 +17,7 @@ spark = SparkSession.builder \
 # 1️⃣ EXTRACT
 # ------------------------
 
-df = spark.read.csv("trips.csv", header=True, inferSchema=True)
+df = spark.read.csv(str(BASE / "trips.csv"), header=True, inferSchema=True)
 
 # ------------------------
 # 2️⃣ CLEANING
@@ -76,21 +80,31 @@ driver_metrics = driver_metrics.withColumn(
     .otherwise("Average")
 )
 
+# Look at the results before writing them
+print("Revenue by city:")
+revenue_city.show()
+print("Top drivers by earnings:")
+top_drivers.orderBy("rank").show()
+print("Peak hours:")
+peak_hours.show(5)
+print("Driver performance:")
+driver_metrics.show()
+
 # ------------------------
 # 7️⃣ LOAD (Partitioned Parquet)
 # ------------------------
 
 df.write.mode("overwrite") \
     .partitionBy("city") \
-    .parquet("output/trips_cleaned")
+    .parquet(str(BASE / "output/trips_cleaned"))
 
 driver_metrics.write.mode("overwrite") \
-    .parquet("output/driver_metrics")
+    .parquet(str(BASE / "output/driver_metrics"))
 
 revenue_city.write.mode("overwrite") \
-    .parquet("output/revenue_by_city")
+    .parquet(str(BASE / "output/revenue_by_city"))
 
 peak_hours.write.mode("overwrite") \
-    .parquet("output/peak_hours")
+    .parquet(str(BASE / "output/peak_hours"))
 
 spark.stop()

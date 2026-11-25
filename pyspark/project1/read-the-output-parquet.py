@@ -1,10 +1,14 @@
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent  # files next to this script, wherever you run it from
+
 from pyspark.sql import SparkSession
 
 spark = SparkSession.builder \
     .appName("ReadParquet") \
     .getOrCreate()
 
-df = spark.read.parquet("output/clean_orders")
+df = spark.read.parquet(str(BASE / "output/clean_orders"))
 
 df.show()
 df.printSchema()

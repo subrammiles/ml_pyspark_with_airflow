@@ -1,3 +1,7 @@
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent  # files next to this script, wherever you run it from
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, sum, to_date
 
@@ -9,9 +13,9 @@ spark = SparkSession.builder \
 # 1️⃣ EXTRACT
 # -----------------------
 
-orders = spark.read.csv("orders.csv", header=True, inferSchema=True)
-customers = spark.read.csv("customers.csv", header=True, inferSchema=True)
-products = spark.read.csv("products.csv", header=True, inferSchema=True)
+orders = spark.read.csv(str(BASE / "orders.csv"), header=True, inferSchema=True)
+customers = spark.read.csv(str(BASE / "customers.csv"), header=True, inferSchema=True)
+products = spark.read.csv(str(BASE / "products.csv"), header=True, inferSchema=True)
 
 # -----------------------
 # 2️⃣ TRANSFORM
@@ -46,7 +50,7 @@ revenue_by_city.show()
 # 4️⃣ LOAD (Write Output)
 # -----------------------
 
-df.write.mode("overwrite").parquet("output/clean_orders")
-revenue_by_city.write.mode("overwrite").parquet("output/revenue_by_city")
+df.write.mode("overwrite").parquet(str(BASE / "output/clean_orders"))
+revenue_by_city.write.mode("overwrite").parquet(str(BASE / "output/revenue_by_city"))
 
 spark.stop()
